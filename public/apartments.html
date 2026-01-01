@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Appartements - Kisael</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <a href="/">
+        <img src="/logo.jpg" alt="Kisael" class="brand-logo-img" style="height: 80px; object-fit: contain;">
+        <div id="welcomeMsg" class="header-greeting" style="display:none;">
+          <span id="userName" class="user-name"></span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="menu">
+      <a href="/">ACCUEIL</a>
+      <a href="/admin.html" id="adminLink" style="display:none">TABLEAU DE BORD</a>
+      <a href="/profile.html" id="myProfileLink" style="display:none">MON PROFIL</a>
+      <a href="/login.html" id="authLinks">CONNEXION</a>
+      <button id="logoutBtn" style="display:none; background:none; border:none; color:inherit; cursor:pointer;"
+        class="menu-link">DÉCONNEXION</button>
+      <button id="themeToggle" class="theme-switch" style="margin-left:1rem;">🌓</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- Search Section -->
+    <div class="search-container animate-fade" style="margin: 0 auto 30px auto; max-width: 800px;">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Rechercher un quartier, un type ou une maison..." />
+        <button class="btn primary" id="searchBtn">Rechercher</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div style="margin-bottom:10px; color:var(--muted-text)">Quartiers :</div>
+    <div class="chips-container" id="neighborhoods">
+      <!-- Loaded via JS -->
+      <div class="chip">Chargement...</div>
+    </div>
+
+    <div style="margin-top:20px; margin-bottom:10px; color:var(--muted-text)">Types :</div>
+    <div class="chips-container" id="types">
+      <div style="color:var(--muted-text); font-style:italic">Sélectionnez un quartier pour voir les types</div>
+    </div>
+
+    <hr style="border:0; border-top:1px solid var(--glass-border); margin: 30px 0;">
+
+    <!-- Map Section -->
+    <div id="mainMap"
+      style="height: 400px; width: 100%; margin-bottom: 40px; border-radius: var(--radius); border: 1px solid var(--border); z-index: 1;">
+    </div>
+
+    <!-- Listings Grid -->
+    <div class="grid" id="houses">
+      <!-- House Cards -->
+      <div style="text-align:center; padding:50px; width:100%; grid-column: 1 / -1; opacity:0.7">
+        Chargement des propriétés...
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 3D Viewer / Reservation Modal -->
+  <div id="viewerModal" class="modal" style="display:none; z-index:999;">
+    <div class="modal-content" style="display:flex; flex-direction:column; max-height:90vh; overflow-y:auto">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+        <h2 style="margin:0">Visite 3D & Détails</h2>
+        <span id="closeModal" class="close" style="font-size:24px">&times;</span>
+      </div>
+
+      <div id="viewer" style="width:100%; height:300px; background:#000; border-radius:8px; margin-bottom:20px;"></div>
+
+      <div id="houseDesc" style="margin-bottom:20px"></div>
+
+      <div class="auth-panel" style="margin:0; width:100%; max-width:100%">
+        <h3>Réserver ce bien</h3>
+        <p style="color:var(--muted-text); font-size:0.9em">Laissez vos coordonnées pour être recontacté sur WhatsApp.
+        </p>
+        <button class="btn primary big" id="reserveBtn" style="width:100%">Réserver via WhatsApp</button>
+      </div>
+
+      <hr style="border-top:1px solid var(--glass-border); margin:20px 0; width:100%">
+
+      <div id="commentsSection"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>

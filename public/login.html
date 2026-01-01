@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion - Kisael</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand"><a href="/">
+        <img src="/logo.jpg" alt="Kisael" class="brand-logo-img" style="height: 100px; object-fit: contain;">
+      </a></div>
+    <button id="themeToggle" class="theme-switch">🌓</button>
+  </header>
+
+  <main class="container">
+    <div class="auth-panel animate-fade" id="loginBox">
+      <h2 style="text-align:center; margin-bottom:30px;">Bon retour !</h2>
+      <button onclick="alert('La connexion avec Google sera bientôt disponible !')" class="btn outline"
+        style="width:100%; margin-bottom:20px; display:flex; align-items:center; justify-content:center; gap:10px; border-color:#dadce0; color:#3c4043;">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:18px; height:18px;">
+        Continuer avec Google
+      </button>
+
+      <div style="display:flex; align-items:center; margin-bottom:20px; color:var(--text-muted); font-size:0.8rem;">
+        <hr style="flex:1; border:0; border-top:1px solid var(--border);">
+        <span style="padding:0 10px;">OU</span>
+        <hr style="flex:1; border:0; border-top:1px solid var(--border);">
+      </div>
+
+      <form id="authForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="votre@email.com">
+        </div>
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input type="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn primary big" style="width:100%; justify-content:center; margin-top:10px;">Se
+          connecter</button>
+      </form>
+      <p style="text-align:center; margin-top:20px; font-size:0.9rem;">
+        Pas encore de compte ? <a href="#" onclick="showRegister()" style="color:var(--primary); font-weight:600;">Créer
+          un compte</a>
+      </p>
+    </div>
+
+    <div class="auth-panel animate-fade" id="registerBox" style="display:none;">
+      <h2 style="text-align:center; margin-bottom:30px;">Rejoignez Kisael</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Nom Complet</label>
+          <input type="text" name="name" required placeholder="Ex: Jean Koffi">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="votre@email.com">
+        </div>
+        <div class="form-group">
+          <label>Téléphone (+228)</label>
+          <input type="text" name="phone" placeholder="90 00 00 00">
+        </div>
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input type="password" name="password" required placeholder="Assurez-vous qu'il soit fort">
+        </div>
+        <div class="form-group">
+          <label style="display:block; margin-bottom:10px;">Je suis :</label>
+          <div style="display:flex; gap:20px;">
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="radio" name="role" value="client" checked> je suis client
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="radio" name="role" value="seller"> je suis vendeur
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn primary big"
+          style="width:100%; justify-content:center; margin-top:10px;">S'inscrire</button>
+      </form>
+      <p style="text-align:center; margin-top:20px; font-size:0.9rem;">
+        Déjà inscrit ? <a href="#" onclick="showLogin()" style="color:var(--primary); font-weight:600;">Se connecter</a>
+      </p>
+    </div>
+    <div id="msg" style="text-align:center; margin-top:15px; font-weight:600;"></div>
+  </main>
+
+  <script>
+    function showRegister() {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('registerBox').style.display = 'block';
+    }
+    function showLogin() {
+      document.getElementById('registerBox').style.display = 'none';
+      document.getElementById('loginBox').style.display = 'block';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+      if (result.error) {
+        document.getElementById('msg').innerHTML = `<span style="color:#ff4757">${result.error}</span>`;
+      } else {
+        location.href = result.role === 'seller' ? '/admin.html' : '/';
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+      if (result.error) {
+        document.getElementById('msg').innerHTML = `<span style="color:#ff4757">${result.error}</span>`;
+      } else {
+        location.href = result.role === 'seller' ? '/admin.html' : '/';
+      }
+    });
+
+    // Theme Toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      let theme = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    });
+    if (localStorage.getItem('theme')) document.body.setAttribute('data-theme', localStorage.getItem('theme'));
+  </script>
+</body>
+
+</html>

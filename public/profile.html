@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mon Profil - Kisael</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/">
+        <img src="/logo.jpg" alt="Kisael" class="brand-logo-img" style="height: 80px; object-fit: contain;">
+        <div id="welcomeMsg" class="header-greeting" style="display:none;">
+          <span id="userName" class="user-name"></span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="menu">
+      <a href="/">ACCUEIL</a>
+      <a href="/admin.html" id="adminLink" style="display:none">TABLEAU DE BORD</a>
+      <a href="/profile.html" class="active">MON PROFIL</a>
+      <button id="logoutBtn" style="background:none; border:none; color:inherit; cursor:pointer;"
+        class="menu-link">DÉCONNEXION</button>
+      <button id="themeToggle" class="theme-switch" style="margin-left:1rem;">🌓</button>
+    </nav>
+  </header>
+
+  <main class="container" style="padding-top:40px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px;">
+      <h1 id="userGreeting">Mon Profil</h1>
+      <div id="userBadge" class="badge available" style="position:static;">Chargement...</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:30px;">
+      <aside>
+        <div class="auth-panel" style="margin:0; width:100%; max-width:none;">
+          <h3>Informations</h3>
+          <div style="margin-top:20px;">
+            <p style="margin-bottom:10px;"><strong>Nom:</strong> <span id="infoName">...</span></p>
+            <p style="margin-bottom:10px;"><strong>Email:</strong> <span id="infoEmail">...</span></p>
+            <p style="margin-bottom:10px;"><strong>Téléphone:</strong> <span id="infoPhone">...</span></p>
+          </div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="auth-panel" style="margin:0; width:100%; max-width:none;">
+          <h3>Mes Réservations</h3>
+          <div id="myReservationsList" style="margin-top:20px;">Chargement...</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const res = await fetch('/api/profile');
+      const data = await res.json();
+      if (!data.logged) { location.href = '/login.html'; return; }
+
+      const user = data.user;
+      document.getElementById('userGreeting').textContent = `Heureux de vous voir, ${user.name}`;
+      document.getElementById('userBadge').textContent = user.role.toUpperCase();
+      document.getElementById('infoName').textContent = user.name;
+      document.getElementById('infoEmail').textContent = user.email;
+      document.getElementById('infoPhone').textContent = user.phone || 'Non renseigné';
+
+      loadMyReservations();
+    });
+
+    async function loadMyReservations() {
+      const container = document.getElementById('myReservationsList');
+      try {
+        const res = await fetch('/api/my-reservations');
+        const revs = await res.json();
+        container.innerHTML = '';
+        if (revs.length === 0) {
+          container.innerHTML = '<p style="opacity:0.6">Vous n\'avez pas encore fait de réservation.</p>';
+          return;
+        }
+        revs.forEach(r => {
+          const statusColor = r.status === 'accepted' ? '#2ed573' : (r.status === 'rejected' ? '#ff4757' : '#ffa502');
+          const div = document.createElement('div');
+          div.className = 'card';
+          div.style.marginBottom = '15px';
+          div.innerHTML = `
+                        <div style="padding:20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:start">
+                                <h4 style="margin:0">${r.house_title}</h4>
+                                <span class="badge" style="position:static; background:${statusColor}">${r.status}</span>
+                            </div>
+                            <div style="color:var(--primary); font-weight:700; margin:10px 0;">${r.house_price.toLocaleString()} FCFA</div>
+                            <p style="font-size:0.9rem; margin:0; opacity:0.8; font-style:italic">"${r.message}"</p>
+                            <div style="font-size:0.75rem; opacity:0.5; margin-top:10px;">Effectuée le: ${new Date(r.created_at).toLocaleDateString()}</div>
+                        </div>
+                    `;
+          container.appendChild(div);
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    // Theme Toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      let theme = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    });
+    if (localStorage.getItem('theme')) document.body.setAttribute('data-theme', localStorage.getItem('theme'));
+  </script>
+</body>
+
+</html>

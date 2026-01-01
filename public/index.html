@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kisael - Immobilier au Togo</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700;900&display=swap"
+    rel="stylesheet">
+  <!-- CSS -->
+  <link rel="stylesheet" href="/styles.css">
+  <!-- Three.js for 3D Viewer -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/">
+        <img src="/logo.jpg" alt="Kisael" class="brand-logo-img" style="height: 120px; object-fit: contain;">
+        <!-- Will be filled by JS if logged in -->
+        <div id="welcomeMsg" class="header-greeting" style="display:none;">
+          <small style="font-size:0.6em; opacity:0.7; display:block; line-height:1">Bonjour,</small>
+          <span id="userName" class="user-name"></span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="menu">
+      <a href="/" class="active">ACCUEIL</a>
+      <a href="/profile.html" id="myProfileLink" style="display:none">MON PROFIL</a>
+      <a href="/admin.html" id="adminLink" style="display:none">TABLEAU DE BORD</a>
+      <div id="authLinks" style="display:contents;">
+        <a href="/login.html?mode=login" class="menu-link">CONNEXION</a>
+        <a href="/login.html?mode=register" class="btn small primary" style="color:black;">S'INSCRIRE</a>
+      </div>
+      <button id="logoutBtn" style="display:none; background:none; border:none; color:inherit; cursor:pointer;"
+        class="menu-link">DÉCONNEXION</button>
+      <button id="themeToggle" class="theme-switch" style="margin-left:1rem;">🌓</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <h1 class="animate-fade hero-title-main">Bienvenue sur Kisael l'endroit où vous trouvez les appartements de vos
+          rêves</h1>
+
+        <div class="hero-actions animate-fade">
+          <div class="hero-primary-action">
+            <button onclick="handleVisitClick()" class="btn primary big pulse">Visiter nos appartements
+              disponibles</button>
+          </div>
+
+          <div class="hero-secondary-actions" id="heroAuthButtons"
+            style="display:flex; gap:20px; justify-content:center; margin-top:30px;">
+            <!-- Logic to hide these if logged in is handled in app.js -->
+            <div class="auth-split-actions" style="display:flex; gap:15px;">
+              <a href="/login.html?mode=register" class="btn outline">Créer un compte</a>
+              <a href="/login.html?mode=login" class="btn outline">Se connecter</a>
+            </div>
+          </div>
+        </div>
+        <section class="container" style="padding: 40px 20px;">
+          <h2
+            style="text-align:center; font-family:'Playfair Display', serif; font-size:2.5rem; margin-bottom:40px; color: var(--primary);">
+            Nos Derniers Biens</h2>
+
+          <div class="grid" id="houses">
+            <div style="text-align:center; width:100%; grid-column:1/-1; padding:40px;">
+              <div style="font-size:1.2rem; margin-bottom:10px;">Chargement des biens...</div>
+              <div style="font-size:0.9rem; opacity:0.7;">Si rien ne s'affiche, vérifiez que le serveur tourne.</div>
+            </div>
+          </div>
+
+          <div style="text-align:center; margin-top:40px;">
+            <a href="/apartments.html" class="btn outline big">Voir tous nos appartements</a>
+          </div>
+        </section>
+  </main>
+
+  <!-- Modal for 3D Viewer & Details -->
+  <div id="viewerModal" class="modal">
+    <span class="close">&times;</span>
+    <div class="modal-content">
+      <div id="viewer">
+        <!-- Three.js Canvas here -->
+        <div class="viewer-controls">
+          <button id="prevImg" class="v-btn">❮</button>
+          <button id="toggle3D" class="v-btn">🔄</button>
+          <button id="nextImg" class="v-btn">❯</button>
+        </div>
+      </div>
+      <div id="houseDesc">
+        <!-- Details here -->
+        <div id="houseInfo"></div>
+        <hr style="margin:20px 0; border:0; border-top:1px solid var(--border)">
+        <button id="reserveBtn" class="btn primary big" style="width:100%">Réserver cette maison</button>
+
+        <div style="margin-top:30px;">
+          <h4>Commentaires</h4>
+          <div id="addCommentForm" style="display:none; margin-top:10px;">
+            <select id="commentRating" class="form-group" style="padding:5px; margin-bottom:5px;">
+              <option value="5">5 Étoiles</option>
+              <option value="4">4 Étoiles</option>
+              <option value="3">3 Étoiles</option>
+              <option value="2">2 Étoiles</option>
+              <option value="1">1 Étoile</option>
+            </select>
+            <textarea id="commentText" placeholder="Votre avis..." rows="2"
+              style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border)"></textarea>
+            <button id="submitComment" class="btn small primary" style="margin-top:5px">Publier</button>
+          </div>
+          <div id="loginToComment" style="font-size:0.85em; color:var(--text-muted); margin-top:10px;">
+            <a href="/login.html">Connectez-vous</a> pour laisser un avis.
+          </div>
+          <div id="commentsList" style="margin-top:15px; max-height:200px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reservation Modal -->
+  <div id="reservationModal" class="modal">
+    <div class="modal-content auth-panel" style="max-width:500px">
+      <span class="close" id="closeResModal">&times;</span>
+      <h2 style="text-align:center; margin-bottom:20px;">Réserver cet appartement</h2>
+      <form id="reservationForm">
+        <div class="form-group">
+          <label>Votre Nom</label>
+          <input type="text" id="resName" required placeholder="Ex: Jean Koffi">
+        </div>
+        <div class="form-group">
+          <label>Votre Téléphone (+228)</label>
+          <input type="text" id="resPhone" required placeholder="90 00 00 00">
+        </div>
+        <div class="form-group">
+          <label>Message (optionnel)</label>
+          <textarea id="resMessage" rows="3" placeholder="Ex: Je souhaite visiter demain à 10h..."></textarea>
+        </div>
+        <button type="submit" class="btn primary big" style="width:100%; justify-content:center;">Confirmer la
+          réservation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Welcome/Register Prompt Modal -->
+  <div id="welcomeModal" class="modal"
+    style="display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.8);">
+    <div class="modal-content auth-panel" style="max-width:450px; text-align:center; animation: fade-in 0.5s;">
+      <span class="close" id="closeWelcome">&times;</span>
+      <h2 style="font-family:'Playfair Display', serif; margin-bottom:15px; color:var(--primary);">Bienvenue sur Kisael
+      </h2>
+      <p style="margin-bottom:25px; opacity:0.9;">Pour profiter pleinement de l'expérience (visites 3D, réservations,
+        favoris), nous vous invitons à vous identifier.</p>
+
+      <div style="display:flex; flex-direction:column; gap:15px;">
+        <a href="/login.html?mode=register" class="btn primary big">Créer un compte gratuitement</a>
+        <a href="/login.html?mode=login" class="btn outline">J'ai déjà un compte</a>
+      </div>
+      <div style="margin-top:20px;">
+        <button id="skipWelcome"
+          style="background:none; border:none; color:var(--text-muted); text-decoration:underline; cursor:pointer;">Continuer
+          en tant que visiteur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Floating Button -->
+  <a href="https://wa.me/+22870059471" class="whatsapp-float" target="_blank" title="Contactez-nous sur WhatsApp">
+    <svg style="width:30px; height:30px" viewBox="0 0 24 24" fill="currentColor">
+      <path
+        d="M12.031 6.172c-2.31 0-4.186 1.876-4.186 4.187 0 1.259.551 2.394 1.411 3.172l.48.435-.114.638c-.144.805-.445 1.559-.878 2.238l-1.096 1.71 1.71-1.096c.679-.433 1.433-.734 2.238-.878l.638-.114.435.48c.778.86 1.913 1.411 3.172 1.411 2.311 0 4.187-1.876 4.187-4.187 0-2.31-1.876-4.187-4.187-4.187zm4.846 10.156l-.506.1c-.265.053-.541-.013-.761-.177l-.147-.11c-1.297-1.002-1.996-2.584-1.815-4.11l.034-.287c.05-.429.356-.78.784-.897l.453-.122c.451-.122.915.111 1.077.54l.43 1.144c.164.441-.05 1.054-.482 1.246l-.326.145c-.201.09-.328.293-.314.512.02.327.114.646.275.94.402.735 1.018 1.351 1.753 1.753.294.161.613.255.94.275.219.014.422-.113.512-.314l.145-.326c.192-.432.805-.646 1.246-.482l1.144.43c.429.162.662.626.54 1.077l-.122.453c-.117.428-.468.734-.897.784l-.287.034c-1.526.181-3.108-.518-4.11-1.815l-.11-.147a.991.991 0 0 0-.761-.177l-.606.121zm1.155 1.718l.128-.025c.535-.062 1.054-.343 1.465-.79l1.114-1.213c.271-.295.404-.683.376-1.076l-.071-.979a1.002 1.002 0 0 0-.712-.892l-1.025-.333a1.002 1.002 0 0 0-1.21.57l-.37.925a1.002 1.002 0 0 1-.849.625c-.297.027-.591-.011-.871-.11a5.61 5.61 0 0 1-1.294-.658c-1.066-.714-1.921-1.688-2.478-2.825-.192-.39-.286-.814-.275-1.243.011-.476.241-.918.625-1.211l.925-.37c.395-.158.629-.58.57-1.21l-.333-1.025a1.002 1.002 0 0 0-.892-.712l-.979-.071a1.503 1.503 0 0 0-1.076.376L7.29 9.389c-.447.411-.728.93-.79 1.465l-.025.128c-.033.284-.047.57-.038.857.065 2.158.824 4.17 2.138 5.8 1.107 1.371 2.508 2.399 4.053 3.031.835.342 1.706.577 2.593.693l.252.032c.162.019.324.029.486.029.215 0 .43-.017.643-.051l.433-.069c.535-.084 1.03-.357 1.411-.785z" />
+    </svg>
+  </a>
+
+  <script src="/app.js"></script>
+  <script>
+    // Theme Toggle Script
+    const themeBtn = document.getElementById('themeToggle');
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme) document.body.setAttribute('data-theme', currentTheme);
+
+    themeBtn.addEventListener('click', () => {
+      let theme = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    });
+  </script>
+</body>
+
+</html>
